@@ -1,0 +1,89 @@
+import React, { useState, useEffect } from "react";
+import Header from "@/components/Header";
+import AddContactSection from "@/components/AddContactSection";
+import ContactListSection from "@/components/ContactListSection";
+
+export const Home = () => {
+  const [isDarkMode, setIsDarkMode] = useState(false);
+
+  const toggleDarkMode = () => {
+    setIsDarkMode(!isDarkMode);
+  };
+
+  useEffect(() => {
+    if (isDarkMode) {
+      document.documentElement.classList.add("dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+    }
+  }, [isDarkMode]);
+  //quản lý danh sách task
+  const [listTask, setListTask] = React.useState(() => {
+    const savedTasks = localStorage.getItem("tasks");
+    return savedTasks ? JSON.parse(savedTasks) : [];
+  });
+
+  const addTask = (name, phone) => {
+    const newTask = {
+      id: Date.now(),
+      name: name,
+      phone: phone,
+    };
+
+    const updatedTasks = [...listTask, newTask];
+    setListTask(updatedTasks);
+    localStorage.setItem("tasks", JSON.stringify(updatedTasks));
+  };
+  //Component chứa ô input chịu trách nhiệm nhận input từ người dùng
+  const [name, setName] = React.useState("");
+  const [phone, setPhone] = React.useState("");
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (name.trim() !== "" && phone.trim() !== "") {
+      addTask(name.trim(), phone.trim());
+      setName("");
+      setPhone("");
+    }
+  };
+  //xoa task
+  const deleteTask = (taskId) => {
+    const updatedTasks = listTask.filter((task) => task.id !== taskId);
+    setListTask(updatedTasks);
+    localStorage.setItem("tasks", JSON.stringify(updatedTasks));
+  };
+  //logic task
+  const toggleTaskCompletion = (taskId) => {
+    const updatedTasks = listTask.map((task) =>
+      task.id === taskId ? { ...task, completed: !task.completed } : task,
+    );
+    setListTask(updatedTasks);
+    localStorage.setItem("tasks", JSON.stringify(updatedTasks));
+  };
+  return (
+    <div
+      className={`min-h-screen py-10 transition-colors duration-300 ${isDarkMode ? "bg-[#030712]" : "bg-slate-50"}`}
+    >
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <Header toggleDarkMode={toggleDarkMode} isDarkMode={isDarkMode} />
+
+        <div className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
+          <AddContactSection
+            isDarkMode={isDarkMode}
+            name={name}
+            phone={phone}
+            setName={setName}
+            setPhone={setPhone}
+            handleSubmit={handleSubmit}
+          />
+          <ContactListSection
+            isDarkMode={isDarkMode}
+            listTask={listTask}
+            deleteTask={deleteTask}
+            toggleTaskCompletion={toggleTaskCompletion}
+          />
+        </div>
+      </div>
+    </div>
+  );
+};
