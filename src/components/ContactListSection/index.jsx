@@ -1,6 +1,15 @@
 import React from "react";
 
-const ContactListSection = ({ isDarkMode, listTask, deleteTask }) => {
+const ContactListSection = ({
+  isDarkMode,
+  listTask,
+  deleteTask,
+  editingTaskId,
+  editingText,
+  handleEditTask,
+  handleSaveEdit,
+  setEditingText,
+}) => {
   return (
     <div
       className={`rounded-[32px] border p-6 transition-all duration-300 ${isDarkMode ? "bg-[#101828] border-gray-800" : "bg-[#FFFFFF] border-gray-200"}`}
@@ -92,6 +101,7 @@ const ContactListSection = ({ isDarkMode, listTask, deleteTask }) => {
                   className="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500"
                   aria-label="Sửa liên hệ"
                   title="Sửa liên hệ"
+                  onClick={() => handleEditTask(task.id, task.name)}
                 >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"

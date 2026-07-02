@@ -4,7 +4,10 @@ import AddContactSection from "@/components/AddContactSection";
 import ContactListSection from "@/components/ContactListSection";
 
 export const Home = () => {
-  const [isDarkMode, setIsDarkMode] = useState(false);
+  //dark mode mac dinh lay tu localstorage
+  const [isDarkMode, setIsDarkMode] = useState(
+    localStorage.getItem("darkMode") === "true",
+  );
 
   const toggleDarkMode = () => {
     setIsDarkMode(!isDarkMode);
@@ -16,7 +19,15 @@ export const Home = () => {
     } else {
       document.documentElement.classList.remove("dark");
     }
+    localStorage.setItem("darkMode", JSON.stringify(isDarkMode));
   }, [isDarkMode]);
+  //lay darkmode tu localstorage
+  useEffect(() => {
+    const savedDarkMode = localStorage.getItem("darkMode");
+    if (savedDarkMode) {
+      setIsDarkMode(JSON.parse(savedDarkMode));
+    }
+  }, []);
   //quản lý danh sách task
   const [listTask, setListTask] = React.useState(() => {
     const savedTasks = localStorage.getItem("tasks");
@@ -60,6 +71,34 @@ export const Home = () => {
     setListTask(updatedTasks);
     localStorage.setItem("tasks", JSON.stringify(updatedTasks));
   };
+  //edit task
+  const [editingTaskId, setEditingTaskId] = React.useState(null);
+  const [editingText, setEditingText] = React.useState("");
+  //bat dau chinh
+  const handleEditTask = (taskId, currentText) => {
+    setEditingTaskId(taskId);
+    setEditingText(currentText);
+  };
+  //luu chinh sua
+  const handleSaveEdit = (taskId) => {
+    const trimmedText = editingText.trim();
+
+    if (trimmedText) {
+      updateTaskText(taskId, trimmedText);
+    }
+
+    setEditingTaskId(null);
+    setEditingText("");
+  };
+  //update edit
+  const updateTaskText = (taskId, newText) => {
+    const updatedTasks = listTask.map((task) =>
+      task.id === taskId ? { ...task, text: newText } : task,
+    );
+    setListTask(updatedTasks);
+    localStorage.setItem("tasks", JSON.stringify(updatedTasks));
+  };
+  //end logic task
   return (
     <div
       className={`min-h-screen py-10 transition-colors duration-300 ${isDarkMode ? "bg-[#030712]" : "bg-slate-50"}`}
@@ -75,12 +114,16 @@ export const Home = () => {
             setName={setName}
             setPhone={setPhone}
             handleSubmit={handleSubmit}
+            handleSaveEdit={handleSaveEdit}
           />
           <ContactListSection
             isDarkMode={isDarkMode}
             listTask={listTask}
             deleteTask={deleteTask}
-            toggleTaskCompletion={toggleTaskCompletion}
+            handleEditTask={handleEditTask}
+            setEditingText={setEditingText}
+            editingTaskId={editingTaskId}
+            editingText={editingText}
           />
         </div>
       </div>

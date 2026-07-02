@@ -8,6 +8,7 @@ const AddContactSection = ({
   setName,
   setPhone,
   handleSubmit,
+  handleSaveEdit,
 }) => {
   return (
     <div
